@@ -20,12 +20,15 @@ Ninguém entra pelo GitHub. As pessoas entram com **e-mail + código de 6 dígit
 
 1. hPanel → **Bancos de dados → Gerenciamento de MySQL**.
 2. Crie um banco (ex.: `squadconsole`), um usuário e uma senha forte.
-3. Anote o **host** que o hPanel mostra para o banco.
-4. Monte a `DATABASE_URL`:
+3. Monte a `DATABASE_URL` com o host **`127.0.0.1`** (o app roda na mesma hospedagem do banco):
 
    ```
-   mysql://USUARIO:SENHA@HOST:3306/BANCO
+   mysql://USUARIO:SENHA@127.0.0.1:3306/BANCO
    ```
+
+   Não use o host `srvNNNN.hstgr.io` que o hPanel mostra: ele é para acesso de fora da Hostinger,
+   passa pela rede pública (deixa cada consulta mais lenta) e exige liberar "MySQL remoto".
+   Evite também `localhost`, que no Node pode resolver para IPv6 e ser recusado.
 
    Se a senha tiver caracteres especiais (`@`, `:`, `/`, `#`), escreva-os codificados, por exemplo `@` → `%40`.
 

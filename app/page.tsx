@@ -1,40 +1,42 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SolicitarConvite } from "@/components/SolicitarConvite";
 import { IconBot, IconCheck, IconCoins, IconeTipo, IconGate, IconLayers, IconSettings } from "@/components/Icons";
-import { BRAND } from "@/lib/brand";
-import { currentUser } from "@/lib/session";
+import { BRAND, SITE } from "@/lib/brand";
+import { GATES, HERO, RECURSOS_TEXTO, SEGURANCA, TIPOS } from "@/lib/landing";
 
-export const dynamic = "force-dynamic";
+// Página estática: gerada no build e servida sem consultar banco ou sessão.
+// Quem já tem sessão clica em "Entrar" e o /login manda direto para /squads.
+export const metadata: Metadata = {
+  title: { absolute: `${BRAND.produto} · ${BRAND.empresa}` },
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", url: "/", siteName: BRAND.produto, title: `${BRAND.produto} · ${BRAND.empresa}`, description: SITE.descricao, locale: "pt_BR" },
+};
 
-const GATES = [
-  { g: "G1", t: "Especificação", d: "Um agente transforma o pedido em especificação (spec, briefing, problema) e lista as dúvidas. Você responde e aprova." },
-  { g: "G2", t: "Design", d: "Outro agente desenha a solução: arquitetura, plano de campanha, PRD, playbook ou jornada. Você aprova." },
-  { g: "G3", t: "Entrega", d: "Os agentes executam as tarefas em paralelo; QA, revisor e documentação conferem. Com tudo encerrado, você libera." },
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE.url}/#org`, name: BRAND.empresa, url: SITE.empresaUrl, email: SITE.email, sameAs: [SITE.empresaUrl], contactPoint: { "@type": "ContactPoint", contactType: "sales", email: SITE.email, availableLanguage: "pt-BR" } },
+    { "@type": "WebSite", "@id": `${SITE.url}/#site`, name: BRAND.produto, url: `${SITE.url}/`, inLanguage: "pt-BR", publisher: { "@id": `${SITE.url}/#org` } },
+    { "@type": "SoftwareApplication", name: BRAND.produto, url: `${SITE.url}/`, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: SITE.descricao, publisher: { "@id": `${SITE.url}/#org` } },
+  ],
+};
+
+const ICONES_RECURSOS = [
+  { ic: <IconBot size={20} /> },
+  { ic: <IconGate size={20} />, amber: true },
+  { ic: <IconCoins size={20} /> },
+  { ic: <IconSettings size={20} /> },
 ];
+const RECURSOS = RECURSOS_TEXTO.map((r, i) => ({ ...r, ...ICONES_RECURSOS[i] }));
 
-const TIPOS = [
-  { icone: "chart", t: "Data Analytics", d: "Pipelines, modelos de dados, métricas e painéis." },
-  { icone: "code", t: "Desenvolvimento de Software", d: "Funcionalidades, APIs, integrações e correções." },
-  { icone: "megaphone", t: "Marketing", d: "Campanhas, conteúdo, SEO e mídia." },
-  { icone: "compass", t: "Produto", d: "Discovery, PRD, protótipos e backlog priorizado." },
-  { icone: "brain", t: "IA e Machine Learning", d: "Modelos, LLMs, RAG e agentes, com avaliação." },
-  { icone: "handshake", t: "Vendas e pré-vendas", d: "Pesquisa de contas, cadências, propostas e playbooks." },
-  { icone: "headset", t: "Atendimento / CX", d: "Base de conhecimento, fluxos de chatbot e macros." },
-];
-
-const RECURSOS = [
-  { ic: <IconBot size={20} />, t: "Agentes especializados por tipo", d: "Especificação, design, execução, QA, revisão, documentação e orquestração — cada um com escopo e ferramentas restritos." },
-  { ic: <IconGate size={20} />, amber: true, t: "Três gates humanos", d: "Nada é entregue sem a sua aprovação. Spec com dúvida aberta não passa; os agentes não publicam nada." },
-  { ic: <IconCoins size={20} />, t: "Custo sob controle", d: "Turnos, duração e custo de cada execução, por agente, por feature e por mês." },
-  { ic: <IconSettings size={20} />, t: "Harness auditável", d: "Convenções, validadores e papéis versionados no repositório. Os agentes não mudam as próprias regras." },
-];
-
-export default async function Landing() {
-  const user = await currentUser().catch(() => null);
-  const cta = user ? { href: "/squads", label: "Abrir o console" } : { href: "/login", label: "Entrar" };
+export default function Landing() {
+  const cta = { href: "/login", label: "Entrar" };
 
   return (
     <div className="site">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <header className="site-nav">
         <div className="site-wrap spread">
           <span className="row" style={{ gap: 10 }}>
@@ -54,11 +56,9 @@ export default async function Landing() {
 
       <section className="site-hero">
         <div className="site-wrap">
-          <p className="eyebrow">Squads agênticas por feature e por tarefa</p>
-          <h1>Um humano no comando. Uma squad inteira de agentes entregando.</h1>
-          <p className="lead">
-            Dados, software, marketing, produto, IA, vendas ou atendimento: você define o pedido e aprova três gates. Os agentes especificam, desenham, executam, verificam e documentam — sob regras que impedem o erro de chegar à entrega.
-          </p>
+          <p className="eyebrow">{HERO.eyebrow}</p>
+          <h1>{HERO.titulo}</h1>
+          <p className="lead">{HERO.lead}</p>
           <div className="row" style={{ gap: 12, marginTop: 28 }}>
             <Link href={cta.href} className="btn btn-gate" style={{ height: 46, padding: "0 24px", fontSize: 15 }}>
               {cta.label}
@@ -133,12 +133,7 @@ export default async function Landing() {
           <div>
             <h2 className="site-h2">Segurança desde o login</h2>
             <ul className="site-list">
-              {[
-                "Entrada por e-mail com código de uso único — sem senhas para vazar",
-                "Contas só por convite de um administrador",
-                "Papéis por squad: operador, membro ou leitor",
-                "Ninguém precisa de conta no GitHub; o console usa um App da organização",
-              ].map((t) => (
+              {SEGURANCA.map((t) => (
                 <li key={t}>
                   <IconCheck size={16} /> {t}
                 </li>
@@ -163,8 +158,10 @@ export default async function Landing() {
 
       <footer className="site-foot">
         <div className="site-wrap spread">
-          <span>© {new Date().getFullYear()} {BRAND.empresa}</span>
-          <span>{BRAND.produto}</span>
+          <span>
+            © {new Date().getFullYear()} <a href={SITE.empresaUrl}>{BRAND.empresa}</a>
+          </span>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
       </footer>
     </div>

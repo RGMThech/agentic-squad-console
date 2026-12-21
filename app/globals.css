@@ -535,3 +535,4 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
 .squad-card-link:hover { text-decoration: none; }
 .link-perigo { color: var(--red); }
 .link-perigo:hover { color: var(--red); }
+.site-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
